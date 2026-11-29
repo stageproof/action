@@ -2,7 +2,7 @@
 
 Check a Helm chart upgrade on a pull request. The action downloads the released Stageproof binary, checks `checksums.txt`, and runs `stageproof check-pr`.
 
-Exit 0 is `PASSED` or `PROVEN`. Exit 1 is `BLOCKED`. Exit 2 is `NOT CHECKED`. The job uses that exit code.
+Exit 0 is `PASSED` or `PROVEN`. Exit 1 is `BLOCKED`. Exit 2 is `NOT CHECKED`. The job uses that exit code unless `fail-on` says otherwise. `fail-on: all` keeps this behavior. `fail-on: blocked` fails the job only on exit 1. `fail-on: never` posts the comment and leaves the job green. The `result` output is still the exit code from `stageproof check-pr`.
 
 ```yaml
 name: stageproof
@@ -21,6 +21,25 @@ jobs:
           api-server: auto
           comment: "true"
           live: "false"
+          fail-on: all
+```
+
+A first rollout that only comments, and does not fail the job:
+
+```yaml
+      - uses: stageproof/action@v1
+        with:
+          current-k8s: "1.35"
+          fail-on: never
+```
+
+Fail the job on a blocking finding, and keep it green when the check could not finish:
+
+```yaml
+      - uses: stageproof/action@v1
+        with:
+          current-k8s: "1.35"
+          fail-on: blocked
 ```
 
 `v1` is the major tag. It points at the latest `v1.x.x` release.
@@ -41,6 +60,7 @@ Do not run this action from `pull_request_target`. That event checks out the bas
 | `offline` | `false` | `true` skips container registry lookups. |
 | `live` | `false` | `true` rehearses the upgrade in a temporary kind cluster. |
 | `require-rehearsal` | `false` | `true` exits 2 unless that rehearsal ran and passed. |
+| `fail-on` | `all` | `all` fails the job on exit 1 or 2. `blocked` fails the job only on exit 1. `never` posts the comment and leaves the job green. The `result` output stays the check exit code. |
 | `comment` | `true` | Post or update one pull request comment. |
 | `sarif` | `false` | Write SARIF and upload it. The job needs `security-events: write`. |
 | `working-directory` | `.` | Directory that contains the chart checkout. |

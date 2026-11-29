@@ -17,6 +17,9 @@ jobs:
       - name: Reject bad inputs
         run: bash scripts/test-inputs.sh
 
+      - name: Check fail-on
+        run: bash scripts/test-fail-on.sh
+
       - name: Install the released binary
         env:
           STAGEPROOF_VERSION: v0.5.4
