@@ -40,11 +40,16 @@ live="${STAGEPROOF_LIVE:-false}"
 require="${STAGEPROOF_REQUIRE:-false}"
 comment="${STAGEPROOF_COMMENT:-true}"
 sarif="${STAGEPROOF_SARIF:-false}"
+fail_on="${STAGEPROOF_FAIL_ON:-all}"
 bool_ok "$offline" || die "offline must be true or false"
 bool_ok "$live" || die "live must be true or false"
 bool_ok "$require" || die "require-rehearsal must be true or false"
 bool_ok "$comment" || die "comment must be true or false"
 bool_ok "$sarif" || die "sarif must be true or false"
+case "$fail_on" in
+  all | blocked | never) ;;
+  *) die "fail-on must be all, blocked, or never" ;;
+esac
 
 if [ -z "${GITHUB_BASE_REF:-}" ]; then
   die "this action checks a pull request, and github.base_ref is empty"
@@ -100,7 +105,26 @@ if [ -n "${GITHUB_OUTPUT:-}" ]; then
   echo "result=${result}" >> "$GITHUB_OUTPUT"
 fi
 
-if [ "$result" -ne 0 ]; then
-  exit "$result"
-fi
-exit "$post"
+case "$fail_on" in
+  all)
+    if [ "$result" -ne 0 ]; then
+      exit "$result"
+    fi
+    exit "$post"
+    ;;
+  blocked)
+    if [ "$result" -eq 1 ]; then
+      exit 1
+    fi
+    if [ "$result" -eq 2 ]; then
+      echo "stageproof: NOT CHECKED (exit 2) ignored because fail-on=blocked" >&2
+    fi
+    if [ "$result" -ne 0 ] && [ "$result" -ne 2 ]; then
+      exit "$result"
+    fi
+    exit "$post"
+    ;;
+  never)
+    exit 0
+    ;;
+esac
