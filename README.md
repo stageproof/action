@@ -52,12 +52,12 @@ Do not run this action from `pull_request_target`. That event checks out the bas
 
 | Input | Default | Meaning |
 |---|---|---|
-| `version` | `v0.6.1` | Release tag. The action accepts only `v` plus three numbers. |
+| `version` | `v0.7.0` | Release tag. The action accepts only `v` plus three numbers. |
 | `current-k8s` | required | Kubernetes version the cluster runs, such as `1.35`. |
 | `next-k8s` | empty | Also check this next Kubernetes version. |
 | `api-server` | `auto` | `auto`, `off`, or `require`. |
 | `values-proof` | `default` | `default` or `full`. |
-| `offline` | `false` | `true` skips container registry lookups. |
+| `offline` | `false` | `true` skips registry lookups and the API server download. |
 | `live` | `false` | `true` rehearses the upgrade in a temporary kind cluster. |
 | `require-rehearsal` | `false` | `true` exits 2 unless that rehearsal ran and passed. |
 | `fail-on` | `all` | `all` fails the job on exit 1 or 2. `blocked` fails the job only on exit 1. `never` posts the comment and leaves the job green. The `result` output stays the check exit code. |

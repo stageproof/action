@@ -8,7 +8,7 @@ inputs:
   version:
     description: Released Stageproof tag. A pre-release tag is rejected.
     required: false
-    default: v0.6.1
+    default: v0.7.0
   current-k8s:
     description: Kubernetes version the cluster runs, such as 1.35.
     required: true
@@ -25,7 +25,7 @@ inputs:
     required: false
     default: default
   offline:
-    description: "true skips container registry lookups."
+    description: "true skips registry lookups and the API server download."
     required: false
     default: "false"
   live:
